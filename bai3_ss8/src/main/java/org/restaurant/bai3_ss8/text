@@ -1,0 +1,49 @@
+1. Xác định Input / Output
+Input
+Dữ liệu được gửi từ API rút tiền của khách hàng.
+Trường cần kiểm tra: withdrawAmount.
+Kiểu dữ liệu: Long.
+Người dùng có thể gửi:
+Giá trị hợp lệ (50.000, 100.000, 150.000…)
+Giá trị không hợp lệ (55.000)
+Giá trị âm (-50.000)
+Giá trị null
+Giá trị nhỏ hơn mức quy định.
+Output
+Hệ thống trả về:
+Thành công nếu số tiền thỏa tất cả điều kiện nghiệp vụ.
+Thông báo lỗi validation nếu dữ liệu không hợp lệ.
+Không cho phép dữ liệu sai đi vào Service hoặc Database.
+2. Phân tích yêu cầu nghiệp vụ
+
+Số tiền rút phải đồng thời thỏa 2 điều kiện:
+
+Số tiền ≥ 50.000 VNĐ.
+Số tiền phải là bội số của 10.000 VNĐ.
+
+Ví dụ:
+60.000 -> hợp lệ.
+150.000 -> hợp lệ.
+55.000 -> không hợp lệ (ATM không nhả tiền).
+30.000 -> không hợp lệ (nhỏ hơn mức tối thiểu).
+⚠3. Vấn đề nếu xử lý bằng if-else trong Controller
+Controller chứa logic nghiệp vụ -> vi phạm Single Responsibility Principle.
+Khó tái sử dụng validation cho nhiều API khác.
+Code khó bảo trì khi rule ngân hàng thay đổi.
+Không tuân thủ Clean Code nên dễ bị reject Pull Request.
+4. Thiết kế giải pháp
+Sử dụng Custom Bean Validation Annotation.
+Tạo annotation riêng:
+@MultipleOfTenThousand
+Annotation này sẽ:
+Tách logic kiểm tra khỏi Controller.
+Cho phép tái sử dụng ở nhiều DTO khác nhau.
+Tuân thủ chuẩn JSR-380 Bean Validation.
+5. Luồng xử lý Validation
+Client gửi request rút tiền.
+Spring binding dữ liệu vào DTO.
+Bean Validation được kích hoạt bằng @Valid.
+Custom Annotation gọi ConstraintValidator.
+Validator kiểm tra nghiệp vụ.
+Nếu sai -> trả lỗi 400 Bad Request.
+Nếu đúng -> Controller tiếp tục xử lý.
